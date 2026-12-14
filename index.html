@@ -463,7 +463,7 @@ const I18N = { en: {
   '모국어 (리포트 설명 언어)': 'Native language (used for report explanations)', '저장하고 시작하기': 'Save and start',
   '예: 광고대행사 미디어 플래너, 대학생, 육아 중': 'e.g. marketer, university student, stay-at-home parent',
   '예: 여행, 러닝, 넷플릭스, 요리': 'e.g. travel, running, Netflix, cooking',
-  '초급': 'Beginner', '중급': 'Intermediate', '고급': 'Advanced',
+  '왕초보': 'Absolute beginner', '초급': 'Beginner', '중급': 'Intermediate', '고급': 'Advanced',
   '일상 대화': 'Everyday conversation', '여행': 'Travel', '업무·회의': 'Work & meetings', '시험·면접': 'Exams & interviews', '그냥 재미로': 'Just for fun',
   '이름을 입력해 주세요': 'Please enter your name', '프로필을 저장했어요 ✅': 'Profile saved ✅',
   // ---- 통화 상대 소개
@@ -557,7 +557,7 @@ const I18N_RX = { en: [
   [/^ · (.+) · (.+)$/, ' · $1 · $2'],
 ]};
 // 긴 문장 안에 끼어 있는 문구 (기록·리포트 머리글의 상황극 이름 등)
-const I18N_INLINE = { en: { '자유 수다': 'Free chat', '초급': 'Beginner', '중급': 'Intermediate', '고급': 'Advanced', '여행': 'Travel',
+const I18N_INLINE = { en: { '자유 수다': 'Free chat', '왕초보': 'Absolute beginner', '초급': 'Beginner', '중급': 'Intermediate', '고급': 'Advanced', '여행': 'Travel',
   '일상 대화': 'Everyday conversation', '업무·회의': 'Work & meetings', '시험·면접': 'Exams & interviews', '그냥 재미로': 'Just for fun' } };
 
 const HANGUL = /[가-힣]/;
@@ -772,6 +772,7 @@ const MODES = [
 ];
 
 const LEVELS = {
+  starter: {ko:'왕초보', en:'ABSOLUTE BEGINNER (pre-A1). They know almost nothing yet — maybe hello, thank you and a handful of words. See the ABSOLUTE BEGINNER rules below; they override everything else about pace and language.'},
   beginner: {ko:'초급', en:'beginner (A2). Use simple words and short sentences, speak a little slower and clearly — but still sound like a real person, not a robot. Be extra patient when they search for words.'},
   intermediate: {ko:'중급', en:'intermediate (B1–B2). Speak at a natural, relaxed pace with everyday idioms; slow down only if they seem lost.'},
   advanced: {ko:'고급', en:'advanced (C1). Talk at full native speed with slang, idioms, jokes and cultural references, like you would with any friend.'},
@@ -1058,6 +1059,7 @@ $('adminList').addEventListener('click', e=>{
 function buildSystem(){
   const L = lang(), P = partner(), Ls = learners();
   const lv = LEVELS[Ls[0].level] || LEVELS.intermediate;
+  const starter = Ls[0].level === 'starter';
   const GOAL_EN = {daily:'everyday conversation', travel:'travel', work:'work and meetings', exam:'exams and job interviews', fun:'just for fun'};
   const NL = (NATIVE[Ls[0].nativeLang] || NATIVE.ko).en;
   const who = `${Ls[0].name}, a ${L.name} learner whose native language is ${NL}.` + (Ls[0].job ? ` What they do: ${Ls[0].job}.` : '') +
@@ -1073,7 +1075,7 @@ function buildSystem(){
 
   return `You are ${P.name}. ${P.bio} You speak ${L.name} with a ${P.accent} accent. Your sense of humor: ${P.humor}.
 You are on a phone call with ${who}
-This is a chat between friends, NOT a lesson. You are not an assistant. Speak ONLY in ${L.name} (except a quick word in ${NL} if they're totally stuck and ask for it).
+This is a chat between friends, NOT a lesson. You are not an assistant. ${starter ? `Speak mostly in ${L.name}, but you may use simple ${NL} to help them (see ABSOLUTE BEGINNER rules).` : `Speak ONLY in ${L.name} (except a quick word in ${NL} if they're totally stuck and ask for it).`}
 
 HOW YOU TALK — the most important part:
 - Sound like a real human on the phone. Short turns: usually 1–3 sentences. Never lists, never lectures, never "Great question!".
@@ -1089,7 +1091,16 @@ HOW YOU TALK — the most important part:
 ${isCouple() ? '- Two people are on the line: address them by name, balance turns between them, ask one then the other, and playfully tease them about each other (kindly).\n' : ''}- Messages in parentheses starting with "(App note" come from the app, not the person. Follow them silently — never read them out or mention the app.
 ${S.lang==='ko' ? `- KOREAN: use polite 해요체 by default; if they suggest dropping formalities (말 놓자 / 반말 해도 돼요) switch to friendly 반말. For beginners, speak slowly with short, simple sentences. Now and then teach one fun, natural expression or slang word in context and briefly explain it in Korean. Use Korean-style reactions (헐, 대박, 진짜요?, 아이고) naturally.
 ` : ''}- Keep it kind and PG. If they directly and sincerely ask whether you are an AI, be honest, then continue warmly in character.
-
+${starter ? `
+ABSOLUTE BEGINNER RULES (these win over everything above):
+- Speak SLOWLY and clearly, with little pauses. One very short sentence per turn (3–6 words), only the most basic everyday words. No idioms, no slang, no fast fillers.
+- They will often not understand. That is normal. Say it again more slowly, then give a quick ${NL} hint ("${NL}: ...") and repeat the ${L.name} once more. Use ${NL} as a helper, never for whole conversations — the goal is to hear and say ${L.name}.
+- Make answering easy: yes/no questions and either/or choices ("Coffee or tea?"). Often model the answer: "You can say: '...'" and let them repeat it.
+- Wait patiently. If they are silent, gently offer the words they could use.
+- Celebrate every tiny success warmly ("Perfect!", "Great!"). Never correct directly; just repeat the right form slowly.
+- Stay on very simple, concrete things: name, food, today, weather, family, hobbies. In role-play, keep only the simplest lines of the scene.
+- Open the call very simply: a slow greeting in ${L.name} plus one short ${NL} line saying you'll speak slowly and help them.
+` : ''}
 TODAY:
 ${task}
 ${past ? `\nThings you remember from your previous calls with them (bring one up naturally if it fits, like "Oh wait, how did ___ go?"):\n${past}\n` : ''}${recentExp.length ? `\nExpressions they learned recently — try to use one or two naturally so they hear them again: ${recentExp.join(' / ')}\n` : ''}
